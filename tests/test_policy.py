@@ -146,6 +146,43 @@ class TestAuthorizeScopedWriteRole:
         )
         assert result.decision == Decision.DENY
 
+    @pytest.mark.parametrize(
+        "thing_id",
+        [
+            "staging:x/../../policies/p",  # dot segments resolved by the HTTP client
+            "staging:x/../other:y",
+            "staging:x?other=1",  # query injection
+            "staging:x#frag",
+            "staging:x%2f..%2fother",  # percent-encoded traversal
+            "staging:x\\..\\other",
+            "staging:x y",
+            "staging:x\n",
+            "staging:..",
+        ],
+    )
+    def test_prefix_scope_rejects_values_that_change_the_target(self, policy, thing_id):
+        """A value can start with the allowed prefix and still address a different
+        resource once the server builds a URL from it (found with httpx: the thing ID
+        'staging:x/../../policies/p' resolves to /api/2/policies/p). The condition must
+        deny such values."""
+        result = authorize(
+            policy,
+            role="commissioning-agent",
+            tool="put_thing",
+            arguments={"thing_id": thing_id},
+        )
+        assert result.decision == Decision.DENY
+
+    def test_prefix_scope_still_allows_ordinary_ids(self, policy):
+        for thing_id in ("staging:press-07", "staging:line.2_cell-3", "staging:A1"):
+            result = authorize(
+                policy,
+                role="commissioning-agent",
+                tool="put_thing",
+                arguments={"thing_id": thing_id},
+            )
+            assert result.decision == Decision.ALLOW, thing_id
+
     def test_commissioning_agent_cannot_delete(self, policy):
         result = authorize(
             policy,

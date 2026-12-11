@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import fnmatch
 import hashlib
+import re
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -202,10 +203,20 @@ def _parse_rule(role_name: str, index: int, rule_doc: Any) -> Rule:
     )
 
 
+# Characters that let a prefix-scoped value change meaning once the downstream server
+# builds a URL or path from it: path separators, query and fragment delimiters, percent
+# escapes, whitespace and control characters. A value such as
+# "staging:x/../../policies/p" starts with "staging:" but an HTTP client resolves it to
+# a different resource, so a plain startswith() would let it through.
+_UNSAFE_SCOPED_VALUE = re.compile(r"[/\\?#%\s\x00-\x1f\x7f]")
+
+
 def _check_arg_prefix_condition(condition: dict[str, str], arguments: dict[str, Any]) -> bool:
     for arg_name, required_prefix in condition.items():
         value = arguments.get(arg_name)
         if not isinstance(value, str) or not value.startswith(required_prefix):
+            return False
+        if _UNSAFE_SCOPED_VALUE.search(value) or ".." in value:
             return False
     return True
 
