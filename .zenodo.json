@@ -2,7 +2,7 @@
   "title": "mcp-local-authz: control-plane-optional authorization for MCP servers (code, raw results and example policy)",
   "upload_type": "software",
   "version": "1.0.0",
-  "publication_date": "2026-12-10",
+  "publication_date": "2026-12-11",
   "license": "MIT",
   "access_right": "open",
   "creators": [
