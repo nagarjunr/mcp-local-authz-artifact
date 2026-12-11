@@ -1,0 +1,5 @@
+accepted 33
+tbs_same 33 sig_same 33 identity_same 33
+accepted AND identity/tbs/signature all unchanged: 33
+accepted with CHANGED tbs or identity (would be a forgery): 0 []
+der differs but tbs+identity same: 17 | positions [373, 374, 375, 376] | pem len 497

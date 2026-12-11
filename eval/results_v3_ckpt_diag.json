@@ -1,0 +1,26 @@
+{
+  "purpose": "classify accepted variants of the exhaustive checkpoint bit-flip trial (E7b)",
+  "total_variants": 7392,
+  "accepted": 29,
+  "accepted_all_parsed_fields_identical": 1,
+  "accepted_only_signer_certificate_text_differs": 28,
+  "of_which_same_certificate_DER": 18,
+  "of_which_different_certificate_DER": 10,
+  "different_DER_regions": [
+    "outer signature algorithm"
+  ],
+  "different_DER_all_same_signed_body_and_signature": true,
+  "accepted_with_any_other_field_changed": 0,
+  "der_layout": {
+    "der_length": 317,
+    "signed_body_start": 4,
+    "signed_body_end": 243,
+    "signature_value_length": 64
+  },
+  "env": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+    "python": "3.13.14",
+    "cryptography": "51.0.1"
+  },
+  "note": "Counts total, accepted, one identical and 28 changed match the Jetson run saved in results_v3.json (E7b_checkpoint_exhaustive_bitflips); this diagnostic ran on the machine named in env."
+}

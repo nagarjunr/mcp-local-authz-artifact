@@ -1,0 +1,13 @@
+{
+  "title": "mcp-local-authz: control-plane-optional authorization for MCP servers (code, raw results and example policy)",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "publication_date": "2026-12-10",
+  "license": "MIT",
+  "access_right": "open",
+  "creators": [
+    {"name": "Rajendran, Nagarjun", "orcid": "0009-0001-3234-9878", "affiliation": "Independent researcher"}
+  ],
+  "description": "Code, raw evaluation results and the example policy for a manuscript on control-plane-optional authorization of AI-agent tool calls on industrial Model Context Protocol (MCP) servers: a locally rooted Ed25519 PKI, signed policy, FastMCP middleware and a hash-chained audit log with signed checkpoints, retrofitted onto Eclipse Ditto and MQTT MCP servers and measured on an NVIDIA Jetson Orin Nano. The deposit contains the test suite (88 tests), benchmark scripts and raw results.",
+  "keywords": ["Model Context Protocol", "access control", "industrial IoT", "edge computing", "agentic AI security", "authorization"]
+}

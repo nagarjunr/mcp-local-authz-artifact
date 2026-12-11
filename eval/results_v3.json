@@ -1,0 +1,165 @@
+{
+ "E6_end_to_end_ms_by_checkpoint_interval": {
+  "no_checkpoint": {
+   "n": 1000,
+   "mean": 4.5436,
+   "p50": 4.5201,
+   "p95": 4.7782,
+   "p99": 4.8641
+  },
+  "every_100": {
+   "n": 1000,
+   "mean": 4.5442,
+   "p50": 4.5261,
+   "p95": 4.6484,
+   "p99": 4.9033,
+   "checkpoint_verifies_after_run": true
+  },
+  "every_10": {
+   "n": 1000,
+   "mean": 4.6258,
+   "p50": 4.5539,
+   "p95": 5.1163,
+   "p99": 5.1809,
+   "checkpoint_verifies_after_run": true
+  },
+  "every_1": {
+   "n": 1000,
+   "mean": 5.1056,
+   "p50": 5.1005,
+   "p95": 5.1673,
+   "p99": 5.3045,
+   "checkpoint_verifies_after_run": true
+  }
+ },
+ "E6_write_checkpoint_ms": {
+  "n": 1000,
+  "mean": 0.3428,
+  "p50": 0.3399,
+  "p95": 0.3605,
+  "p99": 0.4039
+ },
+ "E6_verify_against_checkpoint": [
+  {
+   "entries": 100,
+   "verify_ms": 3.4,
+   "ok": true
+  },
+  {
+   "entries": 1000,
+   "verify_ms": 24.8,
+   "ok": true
+  },
+  {
+   "entries": 10000,
+   "verify_ms": 240.7,
+   "ok": true
+  }
+ ],
+ "E7_checkpoint_trials": {
+  "truncate_last_1__checkpoint_every_1": "100/100",
+  "truncate_last_3__checkpoint_every_1": "100/100",
+  "truncate_last_5__checkpoint_every_1": "100/100",
+  "truncate_last_10__checkpoint_every_1": "100/100",
+  "truncate_last_1__checkpoint_every_10": "100/100",
+  "truncate_last_3__checkpoint_every_10": "100/100",
+  "truncate_last_5__checkpoint_every_10": "100/100",
+  "truncate_last_10__checkpoint_every_10": "100/100",
+  "truncate_last_1__checkpoint_every_50": "0/100",
+  "truncate_last_3__checkpoint_every_50": "0/100",
+  "truncate_last_5__checkpoint_every_50": "0/100",
+  "truncate_last_10__checkpoint_every_50": "0/100",
+  "rewrite_recomputed_chain": "100/100",
+  "rollback_without_trusted_copy": "0/100",
+  "rollback_with_trusted_copy": "100/100",
+  "checkpoint_signed_by_other_ca": "rejected",
+  "checkpoint_signed_by_ordinary_agent_cert": "rejected",
+  "checkpoint_single_bit_flip_rejected": "299/300"
+ },
+ "E8_opa_baseline": {
+  "opa_version": "Version: 1.21.4",
+  "opa_rest_roundtrip_ms": {
+   "n": 2000,
+   "mean": 1.5692,
+   "p50": 1.51,
+   "p95": 1.9741,
+   "p99": 2.7781
+  },
+  "opa_internal_eval_ms": {
+   "n": 2000,
+   "mean": 0.227,
+   "p50": 0.2124,
+   "p95": 0.292,
+   "p99": 0.6745
+  },
+  "this_project_in_process_decision_ms": {
+   "n": 2000,
+   "mean": 0.017,
+   "p50": 0.0168,
+   "p95": 0.017,
+   "p99": 0.0183
+  },
+  "decision_agreement": "100/105 (role, tool) pairs",
+  "note": "Rego models tool-name globs and effects only; argument-prefix and time-window conditions are not modelled, which favours OPA"
+ },
+ "env": {
+  "python": "3.12.3",
+  "time": "2026-10-25T06:54:32.049596+00:00"
+ },
+ "E7b_unaligned_truncation_55_entries_checkpoint_every_10": {
+  "truncate_last_1": "0/100",
+  "truncate_last_3": "0/100",
+  "truncate_last_5": "0/100",
+  "truncate_last_6": "100/100",
+  "truncate_last_8": "100/100",
+  "truncate_last_12": "100/100"
+ },
+ "E7b_checkpoint_exhaustive_bitflips": {
+  "total": 7392,
+  "accepted": 29,
+  "accepted_with_all_signed_fields_identical": 1,
+  "accepted_with_changed_fields": 28
+ },
+ "E8b_opa_disagreements": [
+  {
+   "role": "commissioning-agent",
+   "tool": "get_thing",
+   "opa": "ALLOW",
+   "engine": "DENY",
+   "rule_has_conditions": true,
+   "reason": "no matching rule; default_effect applies"
+  },
+  {
+   "role": "commissioning-agent",
+   "tool": "patch_thing",
+   "opa": "ALLOW",
+   "engine": "DENY",
+   "rule_has_conditions": true,
+   "reason": "no matching rule; default_effect applies"
+  },
+  {
+   "role": "commissioning-agent",
+   "tool": "put_thing",
+   "opa": "ALLOW",
+   "engine": "DENY",
+   "rule_has_conditions": true,
+   "reason": "no matching rule; default_effect applies"
+  },
+  {
+   "role": "emergency-response-agent",
+   "tool": "publish_message",
+   "opa": "ALLOW",
+   "engine": "CONFIRM_REQUIRED",
+   "rule_has_conditions": true,
+   "reason": "matched rule #0 for role 'emergency-response-agent'"
+  },
+  {
+   "role": "emergency-response-agent",
+   "tool": "update_thing_shadow",
+   "opa": "ALLOW",
+   "engine": "CONFIRM_REQUIRED",
+   "rule_has_conditions": true,
+   "reason": "matched rule #0 for role 'emergency-response-agent'"
+  }
+ ]
+}

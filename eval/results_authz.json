@@ -1,0 +1,227 @@
+{
+ "E1_end_to_end_ms": {
+  "no_middleware": {
+   "n": 1500,
+   "mean": 3.8137,
+   "p50": 3.7959,
+   "p95": 4.0482,
+   "p99": 4.088,
+   "max": 4.207
+  },
+  "with_middleware_allowed": {
+   "n": 1500,
+   "mean": 4.5716,
+   "p50": 4.5508,
+   "p95": 4.7931,
+   "p99": 4.8538,
+   "max": 6.9698
+  },
+  "with_middleware_denied": {
+   "n": 500,
+   "mean": 1.6568,
+   "p50": 1.6508,
+   "p95": 1.6958,
+   "p99": 1.7397,
+   "max": 3.6006
+  },
+  "added_mean_ms": 0.7578,
+  "added_p50_ms": 0.7549,
+  "added_p99_ms": 0.7658
+ },
+ "E2_components_ms": {
+  "certificate_verification": {
+   "n": 3000,
+   "mean": 0.2479,
+   "p50": 0.2463,
+   "p95": 0.2593,
+   "p99": 0.269,
+   "max": 0.3231
+  },
+  "policy_decision": {
+   "n": 3000,
+   "mean": 0.0241,
+   "p50": 0.0238,
+   "p95": 0.0252,
+   "p99": 0.0278,
+   "max": 0.0589
+  },
+  "audit_append": {
+   "n": 3000,
+   "mean": 0.1046,
+   "p50": 0.1029,
+   "p95": 0.1127,
+   "p99": 0.1236,
+   "max": 0.2476
+  }
+ },
+ "E2_commissioning_ms": {
+  "issue_agent_certificate": {
+   "n": 200,
+   "mean": 0.2222,
+   "p50": 0.2181,
+   "p95": 0.2342,
+   "p99": 0.2696,
+   "max": 0.5584
+  },
+  "sign_policy": {
+   "n": 200,
+   "mean": 0.3325,
+   "p50": 0.3243,
+   "p95": 0.3711,
+   "p99": 0.4431,
+   "max": 0.5824
+  },
+  "verify_and_load_policy": {
+   "n": 200,
+   "mean": 15.1786,
+   "p50": 15.1652,
+   "p95": 15.2698,
+   "p99": 15.3857,
+   "max": 16.3998
+  }
+ },
+ "E3_decision_vs_policy_size": [
+  {
+   "rules_before_match": 10,
+   "n": 400,
+   "mean": 0.0323,
+   "p50": 0.0296,
+   "p95": 0.0303,
+   "p99": 0.038,
+   "max": 0.982
+  },
+  {
+   "rules_before_match": 100,
+   "n": 400,
+   "mean": 0.1593,
+   "p50": 0.1426,
+   "p95": 0.1456,
+   "p99": 0.1552,
+   "max": 6.5197
+  },
+  {
+   "rules_before_match": 1000,
+   "n": 400,
+   "mean": 1.4444,
+   "p50": 1.2838,
+   "p95": 1.2997,
+   "p99": 1.3148,
+   "max": 64.8983
+  },
+  {
+   "rules_before_match": 5000,
+   "n": 400,
+   "mean": 7.2417,
+   "p50": 6.5034,
+   "p95": 6.5806,
+   "p99": 6.7393,
+   "max": 299.3441
+  }
+ ],
+ "E3_audit_verify_vs_length": [
+  {
+   "entries": 100,
+   "verify_ms": 2.6,
+   "ok": true,
+   "file_bytes": 44490
+  },
+  {
+   "entries": 1000,
+   "verify_ms": 21.8,
+   "ok": true,
+   "file_bytes": 445890
+  },
+  {
+   "entries": 10000,
+   "verify_ms": 209.4,
+   "ok": true,
+   "file_bytes": 4468890
+  },
+  {
+   "entries": 50000,
+   "verify_ms": 1048.3,
+   "ok": true,
+   "file_bytes": 22388890
+  }
+ ],
+ "E4_concurrency": [
+  {
+   "concurrent_agents": 1,
+   "calls": 1200,
+   "throughput_per_s": 219.0,
+   "chain_intact": true,
+   "n": 1200,
+   "mean": 4.5612,
+   "p50": 4.5305,
+   "p95": 4.8057,
+   "p99": 4.9037,
+   "max": 8.1853
+  },
+  {
+   "concurrent_agents": 4,
+   "calls": 1200,
+   "throughput_per_s": 224.2,
+   "chain_intact": true,
+   "n": 1200,
+   "mean": 17.797,
+   "p50": 17.6819,
+   "p95": 21.3891,
+   "p99": 21.6976,
+   "max": 24.5192
+  },
+  {
+   "concurrent_agents": 16,
+   "calls": 1200,
+   "throughput_per_s": 228.4,
+   "chain_intact": true,
+   "n": 1200,
+   "mean": 69.6894,
+   "p50": 64.1859,
+   "p95": 90.6248,
+   "p99": 185.9374,
+   "max": 190.6478
+  },
+  {
+   "concurrent_agents": 32,
+   "calls": 1184,
+   "throughput_per_s": 223.1,
+   "chain_intact": true,
+   "n": 1184,
+   "mean": 141.9166,
+   "p50": 130.1284,
+   "p95": 262.1554,
+   "p99": 268.2311,
+   "max": 286.0613
+  }
+ ],
+ "E5_audit_tamper_detection": {
+  "modify_field": "100/100",
+  "delete_middle": "100/100",
+  "reorder_adjacent": "100/100",
+  "insert_forged_entry": "100/100",
+  "truncate_tail": "0/100",
+  "replace_whole_log_with_consistent_recomputed_chain": "0/100"
+ },
+ "E5_policy_tamper": {
+  "single_bit_flip_rejected": "300/300",
+  "signed_by_other_root_ca": "rejected"
+ },
+ "E5_certificate": {
+  "exhaustive_single_bit_flips": {
+   "CertificateError": 3942,
+   "accepted": 34
+  },
+  "total": 3976,
+  "accepted_with_changed_signed_content_or_signature": 0,
+  "cert_from_other_root_ca": "rejected"
+ },
+ "E5_expiry_boundary_3s_cert": {
+  "t+0.5s": "allowed",
+  "t+4s": "denied"
+ },
+ "env": {
+  "python": "3.12.3",
+  "host": "aarch64",
+  "time": "2026-10-25T06:53:32.400176+00:00"
+ }
+}
