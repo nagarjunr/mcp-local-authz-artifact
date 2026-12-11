@@ -45,6 +45,7 @@ from fastmcp.tools.base import ToolResult
 
 from ca.ca import CertificateError, RootCA, VerifiedIdentity, verify_agent_certificate
 from policy_engine.audit_log import AuditLog
+from policy_engine.confirmation import ConfirmationError, NonceStore, verify_confirmation_token
 from policy_engine.policy import Decision, Policy, authorize
 
 logger = logging.getLogger(__name__)
@@ -116,7 +117,12 @@ class LocalAuthorizationMiddleware(Middleware):
         checkpoint_signer=None,
         checkpoint_path=None,
         checkpoint_every: int = 1,
+        clock_trust: Callable[[], bool] | None = None,
+        confirmation_mode: str = "token",
+        confirmation_nonces: NonceStore | None = None,
     ) -> None:
+        if confirmation_mode not in ("token", "flag"):
+            raise ValueError("confirmation_mode must be 'token' or 'flag'")
         self._ca = ca
         self._policy = policy
         self._audit_log = audit_log
@@ -127,6 +133,15 @@ class LocalAuthorizationMiddleware(Middleware):
         self._checkpoint_path = checkpoint_path
         self._checkpoint_every = max(1, int(checkpoint_every))
         self._appends_since_checkpoint = 0
+        # Clock trust: a callable returning True only when the host clock is believed sane
+        # (see policy_engine/clock_trust.py). With none supplied the clock is treated as
+        # untrusted, so time-windowed rules deny instead of trusting an unchecked clock.
+        self._clock_trust = clock_trust
+        # Confirmation: "token" (default) requires an operator-signed, single-use token in
+        # the request metadata. "flag" keeps the older behaviour in which the caller's own
+        # boolean flag is enough; it does not separate the approver from the caller.
+        self._confirmation_mode = confirmation_mode
+        self._nonces = confirmation_nonces if confirmation_nonces is not None else NonceStore()
 
     def _after_append(self) -> None:
         if self._checkpoint_signer is None or self._checkpoint_path is None:
@@ -178,29 +193,48 @@ class LocalAuthorizationMiddleware(Middleware):
                 self._after_append()
                 raise
 
-            requires_confirm_flag = self._extract_confirm_flag(context)
-
             result = authorize(
                 self._policy,
                 role=identity.role,
                 tool=tool_name,
                 arguments=arguments,
-                clock_is_trusted=True,  # see module TODO / SCOPE.md future-work note:
-                # a production deployment should source this from an actual local
-                # clock-trust signal (e.g. "has this host successfully synced via NTP
-                # recently, or does it have a battery-backed RTC known to be sane") --
-                # hardcoded True here since simulating clock distrust is exercised
-                # directly at the policy_engine.policy.authorize() layer's own tests,
-                # not re-derived from real hardware state in this PoC.
+                clock_is_trusted=self._clock_is_trusted(),
             )
+
+            decision_value = result.decision.value
+            reason = result.reason
+            confirmed = False
+            confirmation_failure: str | None = None
+            if result.decision == Decision.CONFIRM_REQUIRED:
+                if self._confirmation_mode == "flag":
+                    confirmed = bool(self._read_meta_field(context, "confirm_authorization"))
+                else:
+                    try:
+                        verified = verify_confirmation_token(
+                            self._ca,
+                            self._read_meta_field(context, "confirmation_token_b64"),
+                            agent_id=identity.agent_id,
+                            tool=tool_name,
+                            arguments=arguments,
+                            nonces=self._nonces,
+                        )
+                        confirmed = True
+                        decision_value = Decision.ALLOW.value
+                        reason = (
+                            f"{result.reason}; confirmed by operator {verified.operator_id} "
+                            f"(nonce {verified.nonce[:8]})"
+                        )
+                    except ConfirmationError as e:
+                        confirmation_failure = str(e)
+                        reason = f"{result.reason}; confirmation not accepted: {e}"
 
             self._audit_log.append(
                 agent_id=identity.agent_id,
                 role=identity.role,
                 tool=tool_name,
-                decision=result.decision.value,
+                decision=decision_value,
                 matched_rule_index=result.matched_rule_index,
-                reason=result.reason,
+                reason=reason,
                 policy_hash=result.policy_hash,
                 arguments_summary=self._summarize_arguments(arguments),
             )
@@ -210,11 +244,16 @@ class LocalAuthorizationMiddleware(Middleware):
                 raise AuthorizationDeniedError(
                     f"Tool '{tool_name}' denied for role '{identity.role}': {result.reason}"
                 )
-            if result.decision == Decision.CONFIRM_REQUIRED and not requires_confirm_flag:
+            if result.decision == Decision.CONFIRM_REQUIRED and not confirmed:
+                hint = (
+                    "Retry with confirm_authorization=true in the request metadata."
+                    if self._confirmation_mode == "flag"
+                    else "Retry with an operator-signed confirmation_token_b64 in the request metadata"
+                    + (f" ({confirmation_failure})." if confirmation_failure else ".")
+                )
                 raise ConfirmationRequiredError(
                     f"Tool '{tool_name}' requires explicit confirmation for role "
-                    f"'{identity.role}' (matched rule: {result.reason}). Retry with "
-                    "confirm_authorization=true in the request metadata."
+                    f"'{identity.role}' (matched rule: {result.reason}). {hint}"
                 )
 
         except (AuthorizationDeniedError, ConfirmationRequiredError):
@@ -251,8 +290,10 @@ class LocalAuthorizationMiddleware(Middleware):
 
         return verify_agent_certificate(self._ca, cert_pem)
 
-    def _extract_confirm_flag(self, context: MiddlewareContext[mt.CallToolRequestParams]) -> bool:
-        return bool(self._read_meta_field(context, "confirm_authorization"))
+    def _clock_is_trusted(self) -> bool:
+        if self._clock_trust is None:
+            return False
+        return bool(self._clock_trust())
 
     @staticmethod
     def _read_meta_field(context: MiddlewareContext[mt.CallToolRequestParams], field_name: str) -> Any:

@@ -65,7 +65,7 @@ async def assert_policy_covers_every_mqtt_tool(mcp: FastMCP, policy: Policy) -> 
         )
 
 
-def build_authorized_mqtt_server(*, ca: RootCA, policy: Policy, audit_log: AuditLog) -> FastMCP:
+def build_authorized_mqtt_server(*, ca: RootCA, policy: Policy, audit_log: AuditLog, **middleware_options) -> FastMCP:
     """Return the real mqtt FastMCP server object with LocalAuthorizationMiddleware
     attached. Same singleton-safe replace-not-stack behavior as
     ditto_retrofit.build_authorized_ditto_server() -- see that function's docstring for
@@ -80,7 +80,9 @@ def build_authorized_mqtt_server(*, ca: RootCA, policy: Policy, audit_log: Audit
         if middleware_list is not None and existing in middleware_list:
             middleware_list.remove(existing)
 
-    new_middleware = LocalAuthorizationMiddleware(ca=ca, policy=policy, audit_log=audit_log)
+    new_middleware = LocalAuthorizationMiddleware(
+        ca=ca, policy=policy, audit_log=audit_log, **middleware_options
+    )
     mqtt_server.mcp.add_middleware(new_middleware)
     mqtt_server.mcp._mcp_local_authz_middleware = new_middleware  # type: ignore[attr-defined]
 

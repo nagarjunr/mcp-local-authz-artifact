@@ -1,0 +1,33 @@
+{
+ "mint_confirmation_token_ms": {
+  "n": 1000,
+  "mean": 0.1551,
+  "p50": 0.1533,
+  "p95": 0.1664,
+  "p99": 0.1809,
+  "max": 0.3676
+ },
+ "verify_confirmation_token_ms": {
+  "n": 2000,
+  "mean": 0.7351,
+  "p50": 0.7271,
+  "p95": 0.8642,
+  "p99": 0.8904,
+  "max": 0.9565
+ },
+ "clock_trust_check_ms": {
+  "n": 100000,
+  "mean": 0.0021,
+  "p50": 0.002,
+  "p95": 0.0021,
+  "p99": 0.0022,
+  "max": 0.2396
+ },
+ "note": "In process, no MCP transport, no warm-up; one operator credential; nonce store in memory.",
+ "env": {
+  "python": "3.12.3",
+  "machine": "aarch64",
+  "host": "rna-jetson",
+  "time": "2026-12-11T12:32:53-0600"
+ }
+}

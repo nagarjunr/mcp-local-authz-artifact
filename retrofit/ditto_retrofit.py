@@ -85,7 +85,7 @@ async def _assert_policy_covers_every_ditto_tool(mcp: FastMCP, policy: Policy) -
 
 
 def build_authorized_ditto_server(
-    *, ca: RootCA, policy: Policy, audit_log: AuditLog
+    *, ca: RootCA, policy: Policy, audit_log: AuditLog, **middleware_options
 ) -> FastMCP:
     """Return the real eclipse-ditto FastMCP server object with
     LocalAuthorizationMiddleware attached. The returned object is literally
@@ -126,7 +126,9 @@ def build_authorized_ditto_server(
         if middleware_list is not None and existing in middleware_list:
             middleware_list.remove(existing)
 
-    new_middleware = LocalAuthorizationMiddleware(ca=ca, policy=policy, audit_log=audit_log)
+    new_middleware = LocalAuthorizationMiddleware(
+        ca=ca, policy=policy, audit_log=audit_log, **middleware_options
+    )
     ditto_server.mcp.add_middleware(new_middleware)
     ditto_server.mcp._mcp_local_authz_middleware = new_middleware  # type: ignore[attr-defined]
 

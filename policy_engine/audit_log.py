@@ -8,16 +8,13 @@ previous entry's hash, so any modification, deletion, or reordering of a past en
 breaks the chain from that point forward -- detectable by recomputing hashes, without
 needing any external service to check against.
 
-IMPORTANT HONEST DISTINCTION (see STRESS_TEST.md 2.4, "Reuse framing risk"): this is
-NOT the same mechanism as Paper 1 (Trust-Chain RAG)'s Layer A hash verification. Paper
-1 recomputes a SHA-256 over a retrieved document chunk's raw text and compares it
-against a stored hash, to detect whether the source document was altered since
-ingestion (content-integrity check on retrieval provenance). This module instead
-hash-CHAINS a sequence of log entries (a Merkle-style linked list, one link per
-decision), to detect whether the LOG ITSELF has been tampered with or had entries
-removed/reordered after the fact (chain-of-custody on access-control events). Same
-underlying primitive (SHA-256), genuinely different data structure and threat model --
-the paper's discussion section must state this explicitly, not leave it implicit.
+IMPORTANT DISTINCTION: this is not a content-integrity check on retrieved documents,
+where a SHA-256 is recomputed over a document chunk and compared against a stored hash to
+detect whether the source was altered. This module instead hash-CHAINS a sequence of log
+entries (a Merkle-style linked list, one link per decision), to detect whether the LOG
+ITSELF has been tampered with or had entries removed or reordered after the fact
+(chain-of-custody on access-control events). Same underlying primitive (SHA-256), a
+different data structure and threat model.
 
 Design invariants:
   - Append-only: there is no update or delete operation exposed by this module's public

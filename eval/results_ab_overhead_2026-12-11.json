@@ -1,0 +1,52 @@
+{
+ "description": "Back-to-back reruns of eval/bench.py E1 (end-to-end latency, in-process client, live Mosquitto) on the Jetson Orin Nano, 2026-12-11, alternating the code as measured for the first submission (git 386aaa3) with the code that adds confirmation tokens and the clock-trust signal. Each run is a full bench.py execution.",
+ "power_mode": "nvpmodel 15W, cpufreq governor schedutil (not locked)",
+ "runs": {
+  "code_386aaa3": [
+   {
+    "added_mean_ms": 0.881,
+    "added_p50_ms": 0.88,
+    "added_p99_ms": 1.1342,
+    "no_middleware_mean_ms": 4.3843,
+    "with_middleware_allowed_mean_ms": 5.2653
+   },
+   {
+    "added_mean_ms": 0.8932,
+    "added_p50_ms": 0.8812,
+    "added_p99_ms": 1.0299,
+    "no_middleware_mean_ms": 4.3134,
+    "with_middleware_allowed_mean_ms": 5.2066
+   },
+   {
+    "added_mean_ms": 0.9152,
+    "added_p50_ms": 0.8945,
+    "added_p99_ms": 1.3692,
+    "no_middleware_mean_ms": 4.3027,
+    "with_middleware_allowed_mean_ms": 5.2179
+   }
+  ],
+  "code_with_confirmation_and_clock_trust": [
+   {
+    "added_mean_ms": 0.8432,
+    "added_p50_ms": 0.8603,
+    "added_p99_ms": 0.6802,
+    "no_middleware_mean_ms": 4.3655,
+    "with_middleware_allowed_mean_ms": 5.2087
+   },
+   {
+    "added_mean_ms": 0.8514,
+    "added_p50_ms": 0.8634,
+    "added_p99_ms": 0.7103,
+    "no_middleware_mean_ms": 4.3339,
+    "with_middleware_allowed_mean_ms": 5.1852
+   },
+   {
+    "added_mean_ms": 0.8108,
+    "added_p50_ms": 0.8284,
+    "added_p99_ms": 0.4798,
+    "no_middleware_mean_ms": 4.3615,
+    "with_middleware_allowed_mean_ms": 5.1723
+   }
+  ]
+ }
+}

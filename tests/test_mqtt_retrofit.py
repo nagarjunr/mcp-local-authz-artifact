@@ -139,6 +139,7 @@ class TestRetrofitAgainstRealMqtt:
         import copy
 
         from policy_engine.audit_log import AuditLog
+        from policy_engine.confirmation import issue_confirmation_operator, mint_confirmation_token
         from retrofit.mqtt_retrofit import build_authorized_mqtt_server
 
         widened_policy = copy.deepcopy(policy)
@@ -163,11 +164,20 @@ class TestRetrofitAgainstRealMqtt:
                     meta=_cert_meta(agent_cert.cert_pem),
                 )
 
-            # With confirmation: the real publish goes through.
+            # With an operator-signed confirmation token for this exact call: the real
+            # publish goes through. (The caller's own confirm_authorization flag is no
+            # longer accepted; see policy_engine/confirmation.py.)
+            call_args = {"topic": topic, "payload": "test-payload", "qos": 1}
+            token = mint_confirmation_token(
+                issue_confirmation_operator(ca),
+                agent_id="er-jetson-01",
+                tool="publish_message",
+                arguments=call_args,
+            )
             result = await client.call_tool(
                 "publish_message",
-                {"topic": topic, "payload": "test-payload", "qos": 1},
-                meta={**_cert_meta(agent_cert.cert_pem), "confirm_authorization": True},
+                call_args,
+                meta={**_cert_meta(agent_cert.cert_pem), "confirmation_token_b64": token},
             )
         assert result.data["topic"] == topic
         assert result.data["acknowledged"] is True  # real broker ack, qos=1

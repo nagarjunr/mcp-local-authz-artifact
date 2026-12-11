@@ -6,7 +6,7 @@ iot-mcp-servers suite for the precedent this follows). They are skipped automati
 DITTO_BASE_URL is not set, so `pytest tests/` continues to run cleanly in environments
 without Docker/a live Ditto stack (e.g. this development sandbox), while still being
 runnable for real on hardware that has Docker (e.g. the Jetson Orin Nano used for
-Paper 1's validation) via:
+the evaluation) via:
 
     cd retrofit/eclipse_ditto_vendor && docker compose up -d
     cd ../..
